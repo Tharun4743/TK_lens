@@ -174,4 +174,3 @@ flowchart TD
 
 ---
 
-<p align="center"><i>Built with ❤️ by Tharunkumar K · TK Lens</i></p>
