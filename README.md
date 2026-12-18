@@ -7,6 +7,7 @@
 [![TailwindCSS](https://img.shields.io/badge/Styling-Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![AR Engine](https://img.shields.io/badge/AR_Engine-WebRTC_%2B_Canvas_2D-10B981?style=flat-square)](#)
 [![AI Vision](https://img.shields.io/badge/Vision_AI-Multi--Provider_AI_Vision-10B981?style=flat-square)](#)
+[![License](https://img.shields.io/badge/License-Proprietary_%2F_Permission_Required-red?style=flat-square)](LICENSE.md)
 
 **See it on your wall before you buy it.**
 
