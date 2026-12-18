@@ -21,6 +21,10 @@ function updateDim2Label() {
 }
 
 async function submitEstimate(event) {
+  if (typeof TKLens === "undefined") {
+    alert("App scripts are stale — please hard-refresh the page (Ctrl+Shift+R).");
+    return;
+  }
   event.preventDefault();
   const surface = document.getElementById("estSurface").value;
   const lengthFt = parseFloat(document.getElementById("estLength").value);
