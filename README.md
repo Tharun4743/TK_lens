@@ -1,8 +1,8 @@
-# 🎨 Vizora — Virtual Showroom Platform
+# 🎨 TK Lens — Virtual Showroom Platform
 
 **See it on your wall before you buy it.**
 
-Vizora is a full-stack virtual showroom where customers preview paints, tiles, and
+TK Lens is a full-stack virtual showroom where customers preview paints, tiles, and
 wallpapers on their **live walls and floors using AR**, get AI-detected room surfaces,
 compute **exact material quantities** (coat multipliers + wastage buffers), and order
 directly from the showroom with a printable invoice.
@@ -69,13 +69,13 @@ directly from the showroom with a printable invoice.
 ### 2. Create the database
 
 ```sql
-CREATE DATABASE vizora;
+CREATE DATABASE tklens;
 ```
 
 Or via psql:
 
 ```bash
-psql -U postgres -c "CREATE DATABASE vizora;"
+psql -U postgres -c "CREATE DATABASE tklens;"
 ```
 
 ### 3. Configure environment variables
@@ -85,7 +85,7 @@ environment (the `.env` file is documentation of the required variables):
 
 | Variable | Required | Description |
 |---|---|---|
-| `DB_URL` | no (default `jdbc:postgresql://localhost:5432/vizora`) | JDBC URL |
+| `DB_URL` | no (default `jdbc:postgresql://localhost:5432/tklens`) | JDBC URL |
 | `DB_USERNAME` / `DB_PASSWORD` | no (default `postgres`/`postgres`) | DB credentials |
 | `NVIDIA_API_KEY` | optional | NVIDIA NIM API key (primary vision provider) |
 | `NVIDIA_VISION_MODEL` | no | Default `meta/llama-3.2-11b-vision-instruct` |
@@ -96,7 +96,7 @@ environment (the `.env` file is documentation of the required variables):
 **PowerShell:**
 
 ```powershell
-$env:DB_URL      = "jdbc:postgresql://localhost:5432/vizora"
+$env:DB_URL      = "jdbc:postgresql://localhost:5432/tklens"
 $env:DB_USERNAME = "postgres"
 $env:DB_PASSWORD = "yourpassword"
 $env:NVIDIA_API_KEY = "nvapi-..."   # optional
@@ -106,7 +106,7 @@ $env:GEMINI_API_KEY = "AIza..."     # optional
 **Linux / macOS:**
 
 ```bash
-export DB_URL="jdbc:postgresql://localhost:5432/vizora"
+export DB_URL="jdbc:postgresql://localhost:5432/tklens"
 export DB_USERNAME=postgres
 export DB_PASSWORD=yourpassword
 export NVIDIA_API_KEY=nvapi-...   # optional
@@ -189,9 +189,9 @@ Includes unit tests for:
 ## 📁 Project Structure
 
 ```
-src/main/java/com/vizora/
-├── VizoraApplication.java
-├── config/          # VizoraProperties, RestClient config, catalog seeder
+src/main/java/com/tklens/
+├── TkLensApplication.java
+├── config/          # TkLensProperties, RestClient config, catalog seeder
 ├── controller/      # Product / Vision / Estimator / Order / UI controllers
 ├── domain/          # Product, Order, OrderItem + enums
 ├── dto/             # Request/response records + global exception handler

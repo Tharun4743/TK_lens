@@ -1,8 +1,8 @@
 /* ============================================================
- * Vizora — Invoice / Receipt renderer
+ * TK Lens — Invoice / Receipt renderer
  * ============================================================ */
 document.addEventListener("DOMContentLoaded", async () => {
-  const orderId = window.VIZORA_ORDER_ID;
+  const orderId = window.TKLENS_ORDER_ID;
   try {
     const res = await fetch(`/api/orders/${orderId}/invoice`);
     if (!res.ok) throw new Error();

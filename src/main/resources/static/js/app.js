@@ -1,12 +1,12 @@
 /* ============================================================
- * Vizora — catalog, cart & checkout (shared app state)
+ * TK Lens — catalog, cart & checkout (shared app state)
  * ============================================================ */
-window.Vizora = {
+window.TKLens = {
   products: [],
-  cart: JSON.parse(localStorage.getItem("vizora_cart") || "[]"),
+  cart: JSON.parse(localStorage.getItem("tklens_cart") || "[]"),
 
   saveCart() {
-    localStorage.setItem("vizora_cart", JSON.stringify(this.cart));
+    localStorage.setItem("tklens_cart", JSON.stringify(this.cart));
     this.renderCartBadge();
   },
 
@@ -83,7 +83,7 @@ async function loadProducts() {
   if (finish) params.set("finish", finish);
 
   const res = await fetch(`/api/products?${params}`);
-  Vizora.products = await res.json();
+  TKLens.products = await res.json();
   renderGrid();
 }
 
@@ -91,10 +91,10 @@ function renderGrid() {
   const grid = document.getElementById("productGrid");
   const empty = document.getElementById("emptyState");
   document.getElementById("resultCount").textContent =
-    `${Vizora.products.length} product${Vizora.products.length === 1 ? "" : "s"}`;
-  empty.classList.toggle("hidden", Vizora.products.length > 0);
+    `${TKLens.products.length} product${TKLens.products.length === 1 ? "" : "s"}`;
+  empty.classList.toggle("hidden", TKLens.products.length > 0);
 
-  grid.innerHTML = Vizora.products.map(p => `
+  grid.innerHTML = TKLens.products.map(p => `
     <div class="bg-white rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
       <div class="product-swatch finish-${p.finish.toLowerCase()}" style="${swatchStyle(p)}"></div>
       <div class="p-4 flex flex-col flex-1">
@@ -125,7 +125,7 @@ function renderCart() {
   const totalEl = document.getElementById("cartTotal");
   const checkoutBtn = document.getElementById("checkoutBtn");
 
-  if (Vizora.cart.length === 0) {
+  if (TKLens.cart.length === 0) {
     wrap.innerHTML = `<p class="text-center text-stone-400 py-10">Your cart is empty.<br>Estimate a project to add materials.</p>`;
     totalEl.textContent = "₹0.00";
     checkoutBtn.disabled = true;
@@ -133,7 +133,7 @@ function renderCart() {
   }
   checkoutBtn.disabled = false;
 
-  wrap.innerHTML = Vizora.cart.map((item, idx) => `
+  wrap.innerHTML = TKLens.cart.map((item, idx) => `
     <div class="flex items-center gap-3 border border-stone-200 rounded-xl p-3">
       <div class="w-10 h-10 rounded-lg shrink-0 border border-stone-200"
         style="${item.textureUrl
@@ -151,19 +151,19 @@ function renderCart() {
       <button onclick="removeItem(${idx})" class="text-stone-400 hover:text-rose-500 ml-1">✕</button>
     </div>`).join("");
 
-  totalEl.textContent = `₹${Vizora.cartTotal().toFixed(2)}`;
+  totalEl.textContent = `₹${TKLens.cartTotal().toFixed(2)}`;
 }
 
 function changeQty(idx, delta) {
-  Vizora.cart[idx].quantity += delta;
-  if (Vizora.cart[idx].quantity <= 0) Vizora.cart.splice(idx, 1);
-  Vizora.saveCart();
+  TKLens.cart[idx].quantity += delta;
+  if (TKLens.cart[idx].quantity <= 0) TKLens.cart.splice(idx, 1);
+  TKLens.saveCart();
   renderCart();
 }
 
 function removeItem(idx) {
-  Vizora.cart.splice(idx, 1);
-  Vizora.saveCart();
+  TKLens.cart.splice(idx, 1);
+  TKLens.saveCart();
   renderCart();
 }
 
@@ -175,7 +175,7 @@ async function submitCheckout(event) {
     email: document.getElementById("coEmail").value.trim(),
     phone: document.getElementById("coPhone").value.trim(),
     address: document.getElementById("coAddress").value.trim(),
-    items: Vizora.cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
+    items: TKLens.cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
   };
 
   const res = await fetch("/api/orders/checkout", {
@@ -185,21 +185,21 @@ async function submitCheckout(event) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    Vizora.toast(err.message || "Checkout failed — please review your details.");
+    TKLens.toast(err.message || "Checkout failed — please review your details.");
     return;
   }
   const order = await res.json();
-  Vizora.cart = [];
-  Vizora.saveCart();
-  Vizora.closeModal("checkoutModal");
-  Vizora.closeModal("cartDrawer");
+  TKLens.cart = [];
+  TKLens.saveCart();
+  TKLens.closeModal("checkoutModal");
+  TKLens.closeModal("cartDrawer");
   window.location.href = `/invoice/${order.id}`;
 }
 
 /* ---------------- Wiring ---------------- */
 document.addEventListener("DOMContentLoaded", () => {
   loadProducts();
-  Vizora.renderCartBadge();
+  TKLens.renderCartBadge();
 
   let debounce;
   document.getElementById("searchInput").addEventListener("input", () => {
@@ -211,14 +211,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("cartBtn").addEventListener("click", () => {
     renderCart();
-    Vizora.openModal("cartDrawer");
+    TKLens.openModal("cartDrawer");
   });
   document.getElementById("checkoutBtn").addEventListener("click", () => {
-    Vizora.closeModal("cartDrawer");
-    Vizora.openModal("checkoutModal");
+    TKLens.closeModal("cartDrawer");
+    TKLens.openModal("checkoutModal");
   });
   document.getElementById("checkoutForm").addEventListener("submit", submitCheckout);
 
   document.querySelectorAll("[data-close]").forEach(btn =>
-    btn.addEventListener("click", () => Vizora.closeModal(btn.dataset.close)));
+    btn.addEventListener("click", () => TKLens.closeModal(btn.dataset.close)));
 });

@@ -1,17 +1,17 @@
 /* ============================================================
- * Vizora — Material Estimator panel
+ * TK Lens — Material Estimator panel
  * ============================================================ */
 let lastEstimate = null;
 
 function openEstimator(productId) {
   const select = document.getElementById("estProduct");
-  if (select.options.length === 0 && Vizora.products.length) {
-    select.innerHTML = Vizora.products.map(p =>
+  if (select.options.length === 0 && TKLens.products.length) {
+    select.innerHTML = TKLens.products.map(p =>
       `<option value="${p.id}">${p.name} (${CATEGORY_LABEL[p.category]})</option>`).join("");
   }
   if (productId) select.value = productId;
   document.getElementById("estResult").classList.add("hidden");
-  Vizora.openModal("estModal");
+  TKLens.openModal("estModal");
 }
 
 function updateDim2Label() {
@@ -41,7 +41,7 @@ async function submitEstimate(event) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    Vizora.toast(err.message || "Estimation failed.");
+    TKLens.toast(err.message || "Estimation failed.");
     return;
   }
   lastEstimate = await res.json();
@@ -74,10 +74,10 @@ function renderEstimate(e) {
   box.classList.remove("hidden");
 
   document.getElementById("estAddToCart").addEventListener("click", () => {
-    const product = Vizora.products.find(p => p.id === e.productId);
+    const product = TKLens.products.find(p => p.id === e.productId);
     if (product) {
-      Vizora.addToCart(product, e.requiredQuantity);
-      Vizora.closeModal("estModal");
+      TKLens.addToCart(product, e.requiredQuantity);
+      TKLens.closeModal("estModal");
     }
   });
 }

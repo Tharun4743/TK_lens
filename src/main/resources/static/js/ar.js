@@ -1,5 +1,5 @@
 /* ============================================================
- * Vizora — Live AR Preview Engine (v2)
+ * TK Lens — Live AR Preview Engine (v2)
  * WebRTC getUserMedia camera + HTML5 2D Canvas compositing.
  * Detected surfaces are overlaid with canvas blend modes
  * (multiply / color / soft-light) so real room lighting and
@@ -534,7 +534,7 @@ function openCalibration() {
   list.querySelectorAll("[data-preset]").forEach(btn =>
     btn.addEventListener("click", () => applyCalibration(TAPE_PRESETS[Number(btn.dataset.preset)].feet)));
   document.getElementById("tapeCustomFeet").value = "";
-  Vizora.openModal("tapeCalibModal");
+  TKLens.openModal("tapeCalibModal");
 }
 
 function applyCalibration(feet) {
@@ -543,7 +543,7 @@ function applyCalibration(feet) {
   const p = AR.tape.pending;
   AR.tape.measurements.push({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, feet });
   AR.tape.pending = null;
-  Vizora.closeModal("tapeCalibModal");
+  TKLens.closeModal("tapeCalibModal");
   renderTapePanel();
   arStatus(`📏 Calibrated: ${AR.tape.pxPerFt.toFixed(1)} px = 1 ft. Drag to measure (Shift = axis lock).`);
 }
@@ -589,8 +589,8 @@ function useLastMeasurement() {
   const last = AR.tape.measurements[AR.tape.measurements.length - 1];
   if (!last) return;
   document.getElementById("estLength").value = last.feet.toFixed(2);
-  Vizora.toast(`Length ${last.feet.toFixed(2)} ft copied to the estimator`);
-  Vizora.openModal("estModal");
+  TKLens.toast(`Length ${last.feet.toFixed(2)} ft copied to the estimator`);
+  TKLens.openModal("estModal");
 }
 
 function clearMeasurements() {
@@ -614,14 +614,14 @@ function arStatus(message, isError = false) {
 }
 
 function openArPreview(productId) {
-  AR.product = Vizora.products.find(p => p.id === productId) || null;
+  AR.product = TKLens.products.find(p => p.id === productId) || null;
   AR.surfaces = [];
   AR.surfaceEnabled = {};
   AR.provider = null;
   document.getElementById("arProductName").textContent = AR.product ? AR.product.name : "";
   document.getElementById("surfaceChips").innerHTML = "";
   document.getElementById("arLegend").textContent = "";
-  Vizora.openModal("arModal");
+  TKLens.openModal("arModal");
   startCamera();
 }
 

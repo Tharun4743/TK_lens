@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.vizora</groupId>
-    <artifactId>vizora</artifactId>
+    <groupId>com.tklens</groupId>
+    <artifactId>tklens</artifactId>
     <version>1.0.0</version>
-    <name>Vizora Virtual Showroom</name>
+    <name>TK Lens Virtual Showroom</name>
     <description>AR virtual showroom with AI surface detection and material estimation</description>
 
     <properties>
