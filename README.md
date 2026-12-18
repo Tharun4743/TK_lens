@@ -1,8 +1,16 @@
 # TK Lens — Live AR Virtual Showroom & AI Surface Estimation Portal
 
+[![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Thymeleaf](https://img.shields.io/badge/Templates-Thymeleaf-005F0F?style=flat-square&logo=thymeleaf&logoColor=white)](https://www.thymeleaf.org/)
+[![TailwindCSS](https://img.shields.io/badge/Styling-Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![AR Engine](https://img.shields.io/badge/AR_Engine-WebRTC_%2B_Canvas_2D-10B981?style=flat-square)](#)
+[![AI Vision](https://img.shields.io/badge/Vision_AI-Multi--Provider_AI_Vision-10B981?style=flat-square)](#)
+
 **See it on your wall before you buy it.**
 
-TK Lens is a full-stack virtual showroom platform built with **Java 21**, **Spring Boot 3.3.5**, **PostgreSQL**, **Thymeleaf**, **Tailwind CSS**, **WebRTC `getUserMedia`**, **HTML5 2D Canvas compositing**, and **AI Vision Surface Detection** (NVIDIA NIM → Google Gemini Vision → deterministic fallback). It enables homeowners, interior designers, and showroom customers to preview paints, tiles, and wallpapers on their live walls and floors — with realistic lighting/shadow blending, automated material quantity estimation, and an end-to-end showroom checkout flow with printable invoices.
+TK Lens is a full-stack virtual showroom platform built with **Java 21**, **Spring Boot 3.3.5**, **PostgreSQL**, **Thymeleaf**, **Tailwind CSS**, **WebRTC `getUserMedia`**, **HTML5 2D Canvas compositing**, and **Multi-Provider AI Vision Surface Detection** with automatic rate-limit and error fallback. It enables homeowners, interior designers, and showroom customers to preview paints, tiles, and wallpapers on their live walls and floors — with realistic lighting/shadow blending, automated material quantity estimation, and an end-to-end showroom checkout flow with printable invoices.
 
 ---
 
@@ -21,7 +29,7 @@ When painting a room, tiling a wall, or selecting architectural finishes, buyers
 | Evaluation Dimension | Physical Catalog Swatches | Static Room Visualizer Apps | Basic Paint Calculator Sites | **TK Lens Platform** |
 | :--- | :--- | :--- | :--- | :--- |
 | **Finish Preview Fidelity** | ⚠️ Tiny chips, wrong lighting context | ⚠️ Stock room photos only | ❌ None | ✅ **Live AR camera compositing with `multiply` / `color` / `soft-light` blend modes preserving real shadows** |
-| **Surface Identification** | ❌ Manual guesswork | ❌ Manual selection | ❌ None | ✅ **AI surface detection (NVIDIA NIM → Gemini Vision → deterministic fallback) + client-side luminance-gradient refinement** |
+| **Surface Identification** | ❌ Manual guesswork | ❌ Manual selection | ❌ None | ✅ **Multi-provider AI surface detection with rate-limit/error fallback + client-side luminance-gradient refinement** |
 | **Quantity Accuracy** | ❌ Salesperson guesswork | ❌ None | ⚠️ Often ignores coats/wastage | ✅ **2-coat paint multiplier + 10% tile/wallpaper wastage buffer, server-computed** |
 | **Preview-to-Purchase Flow** | ⚠️ Separate showroom visit | ❌ No commerce | ❌ No commerce | ✅ **Unified catalog → AR preview → estimate → cart → checkout → printable invoice** |
 | **Hardware / Install Cost** | ✅ Zero | ❌ App install + LiDAR-class devices | ✅ Zero | ✅ **Zero install — browser-only WebRTC + Canvas on any smartphone or laptop** |
@@ -33,7 +41,7 @@ When painting a room, tiling a wall, or selecting architectural finishes, buyers
 TK Lens combines live AR compositing, AI surface detection, deterministic quantity math, and commerce in a single browser session — with **zero proprietary hardware and zero client installs**:
 
 - **Realistic AR Compositing Engine (client-side, low latency)**: A WebRTC `getUserMedia` camera feed (front/rear lens) is rendered into an HTML5 2D Canvas. Detected surfaces are overlaid with the selected finish using canvas blend modes — `multiply`, `color`, and `soft-light` — so the room's **real shadows and lighting remain visible through the finish**. Glossy finishes receive a procedural specular sheen; textured finishes receive procedural grain. All 8 tiles and 8 wallpapers ship with **handcrafted seamless SVG designs** (marble veining, herringbone parquet, terrazzo chips, art-deco fans, botanical prints…) composited as repeating patterns via `createPattern`.
-- **Three-Tier AI Surface Detection with Graceful Degradation**: `POST /api/vision/detect-surfaces` orchestrates **NVIDIA NIM Vision** (primary) → **Google Gemini Vision** (secondary) → **deterministic fallback layout** (always available). When the server falls back, the client refines regions by analyzing the actual captured frame — per-row luminance gradients locate ceiling/floor transition lines, vanishing-point estimation tilts the floor line for camera angle, and vertical brightness splits detect wall corners.
+- **Multi-Provider AI Surface Detection with Graceful Degradation**: `POST /api/vision/detect-surfaces` orchestrates configured **AI Vision providers** with automatic **RPM/token-limit & error fallback** to a **deterministic fallback layout** (always available). When the server falls back, the client refines regions by analyzing the actual captured frame — per-row luminance gradients locate ceiling/floor transition lines, vanishing-point estimation tilts the floor line for camera angle, and vertical brightness splits detect wall corners.
 - **Deterministic Quantity Engine (server-side, auditable)**: `POST /api/estimator/calculate` applies a **2-coat multiplier** for paint (litres = effective area × coats ÷ coverage-per-litre) and a **+10% wastage buffer** for tiles and wallpapers (boxes/rolls = ceil(effective area × 1.10 ÷ unit coverage)). Every number shown to the customer is reproducible from the same formula.
 - **Calibrated Tape Measure & Multi-Point Tracing**: A canvas tape-measure tool with real-world calibration presets (credit card, A4, US Letter, door width, custom), Shift axis-lock, 15° snapping, and multi-point polygon tracing (shoelace-formula area) — with one-click handoff into the estimator.
 - **Transactional Checkout & Printable Invoice**: `POST /api/orders/checkout` persists `Order` + `OrderItem` rows in PostgreSQL inside a single `@Transactional` boundary; `GET /api/orders/{id}/invoice` powers a dedicated print-optimized receipt page with `TK-XXXXXXXX` order numbers.
@@ -61,8 +69,7 @@ flowchart TD
     end
 
     subgraph AI ["AI Integration Layer — VisionAiService (RestClient + timeouts)"]
-        NIM["NVIDIA NIM Vision (primary)"]
-        Gemini["Google Gemini Vision (secondary)"]
+        VisionAI["Configured AI Vision Providers"]
         Fallback["Deterministic Fallback Layout (always-on)"]
     end
 
@@ -76,8 +83,8 @@ flowchart TD
     TapeUI --> EstimatorAPI
     CartUI --> OrderAPI
     VisionAPI --> NIM
-    NIM -->|error / no key| Gemini
-    Gemini -->|error / no key| Fallback
+    VisionAPI --> VisionAI
+    VisionAI -->|error / rate limit| Fallback
     ProductAPI --> PG
     OrderAPI --> PG
     PG -.->|demo profile| H2
@@ -87,7 +94,7 @@ flowchart TD
 
 1. **Browse & Select**: The customer browses the catalog (`GET /api/products` with `category`, `finish`, and `search` filters) and selects a finish — paints (solid colors), tiles and wallpapers (real seamless SVG designs).
 2. **Live AR Preview**: The customer opens the camera via WebRTC `getUserMedia`; frames render into an HTML5 2D Canvas at low latency (fully client-side).
-3. **AI Surface Detection**: A captured frame is POSTed to `/api/vision/detect-surfaces`. `VisionAiService` tries **NVIDIA NIM** → **Gemini Vision** → **deterministic fallback**, returning wall/floor/ceiling regions with confidence scores. The client then refines regions against the real frame's luminance profile.
+3. **AI Surface Detection**: A captured frame is POSTed to `/api/vision/detect-surfaces`. `VisionAiService` routes through configured **AI Vision providers** with automatic rate-limit/error fallback to a **deterministic layout**, returning wall/floor/ceiling regions with confidence scores. The client then refines regions against the real frame's luminance profile.
 4. **Compositing**: The selected finish is composited onto detected regions using `multiply` / `color` / `soft-light` blend modes with per-surface opacity sliders, so real lighting and shadows show through.
 5. **Measure & Estimate**: Dimensions are captured via the calibrated tape measure or manual entry; `/api/estimator/calculate` returns effective area, unit quantities (2-coat paint / +10% wastage), and price.
 6. **Checkout & Invoice**: The estimate is added to the cart; `/api/orders/checkout` persists the order transactionally in PostgreSQL and returns an order ID; `/api/orders/{id}/invoice` renders a printable receipt.
@@ -98,7 +105,7 @@ flowchart TD
 
 - **Zero Hardware CapEx**: Replaces AR headsets, depth cameras, and showroom kiosks with a browser-only WebRTC + Canvas pipeline running on any existing smartphone or laptop.
 - **Correct-First-Order Quantities**: The server-side estimator eliminates the two most common purchasing errors — missing the **2-coat multiplier** for paint and missing the **+10% wastage buffer** for tiles/wallpaper — every quote is reproducible from a documented formula.
-- **Resilient AI by Design**: The three-tier vision chain (NIM → Gemini → deterministic fallback) guarantees the AR flow **never breaks**, even with zero API keys configured; the client-side luminance refinement recovers most of the accuracy loss in fallback mode.
+- **Resilient AI by Design**: Multi-provider AI routing with RPM/token-limit guards and deterministic fallback guarantees the AR flow **never breaks**, even with zero API keys configured; the client-side luminance refinement recovers most of the accuracy loss in fallback mode.
 - **Unified Funnel**: Browse → preview → measure → estimate → cart → checkout → invoice in a single session, with orders persisted transactionally (`Order` + `OrderItem` in one `@Transactional` boundary).
 - **Verified Quality Gate**: 13 automated tests cover estimator math (coat multipliers, wastage rounding, price totals) and the vision provider fallback chain (`mvn test` — all green).
 
@@ -124,99 +131,8 @@ flowchart TD
 | Database | **PostgreSQL** (default) · H2 in-memory (`demo` profile) |
 | Frontend | Thymeleaf + Tailwind CSS + Vanilla JS |
 | AR Engine | WebRTC `getUserMedia` + HTML5 2D Canvas (`multiply` / `color` / `soft-light` blend modes) |
-| AI Vision | NVIDIA NIM → Google Gemini Vision → deterministic fallback (Spring `RestClient`, timeouts) |
+| AI Vision | Multi-provider AI Vision + deterministic fallback (Spring `RestClient`, RPM/TPM guards) |
 | Testing | JUnit 5 + Spring Boot Test (13 tests) |
-
----
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
-
-- **JDK 21+**
-- **Maven 3.9+**
-- **PostgreSQL 14+** running locally *(or skip with the `demo` profile)*
-
-### 2. Create the database
-
-```sql
-CREATE DATABASE tklens;
-```
-
-### 3. Configure environment
-
-```bash
-copy .env.example .env    # Windows
-# or: cp .env.example .env
-```
-
-| Variable | Purpose |
-|---|---|
-| `DB_URL` | JDBC URL (default `jdbc:postgresql://localhost:5432/tklens`) |
-| `DB_USERNAME` / `DB_PASSWORD` | PostgreSQL credentials |
-| `NVIDIA_API_KEY` | NVIDIA NIM Vision key (optional — falls back to Gemini, then deterministic layout) |
-| `GEMINI_API_KEY` | Google Gemini Vision key (optional) |
-
-### 4. Run
-
-```bash
-# With PostgreSQL (default profile)
-mvn spring-boot:run
-
-# Zero-setup demo (in-memory H2, no PostgreSQL needed)
-mvn spring-boot:run -Dspring-boot.run.profiles=demo
-```
-
-Open **http://localhost:8080** — the catalog seeds itself automatically on first startup.
-
----
-
-## 📡 API Reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/products` | Catalog with `category`, `finish`, `search` filters |
-| `GET` | `/api/products/{id}` | Single product detail |
-| `POST` | `/api/vision/detect-surfaces` | AI surface detection (NIM → Gemini → fallback) |
-| `POST` | `/api/estimator/calculate` | Area, coat multiplier, wastage buffer, pricing |
-| `POST` | `/api/orders/checkout` | Transactional order persistence |
-| `GET` | `/api/orders/{id}/invoice` | Invoice JSON for the printable receipt |
-
-### Estimator math
-
-```
-Paint:      effectiveArea = length × width
-            litres        = ceil(effectiveArea × 2 coats ÷ coveragePerLitre)
-
-Tile/Wall:  effectiveArea = length × width × 1.10   (+10% wastage)
-            units         = ceil(effectiveArea ÷ coveragePerUnit)
-```
-
----
-
-## 🧪 Testing
-
-```bash
-mvn test
-```
-
-Covers: estimator coat/wastage math, price totals, vision provider fallback chain, and DTO validation — **13 tests, all passing**.
-
----
-
-## 📂 Project Structure
-
-```
-src/main/java/com/tklens/
-├── TkLensApplication.java
-├── config/          AppConfig · TkLensProperties · DataSeeder
-├── controller/      Product · Vision · Estimator · Order · Ui
-├── domain/          Product · Order · OrderItem + enums
-├── dto/             Request/response records
-├── repository/      Spring Data JPA repositories
-├── service/         Product · VisionAi · Estimator · Order services
-└── web/             ApiExceptionHandler (@RestControllerAdvice)
-```
 
 ---
 

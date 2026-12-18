@@ -13,6 +13,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * AI surface-detection orchestration with graceful degradation:
@@ -31,6 +38,7 @@ public class VisionAiService {
 
     static final String PROVIDER_NIM = "NVIDIA_NIM";
     static final String PROVIDER_GEMINI = "GEMINI_VISION";
+    static final String PROVIDER_CLAUDE = "ANTHROPIC_CLAUDE";
     static final String PROVIDER_FALLBACK = "DETERMINISTIC_FALLBACK";
 
     private static final String DETECTION_PROMPT = """
@@ -48,8 +56,15 @@ public class VisionAiService {
     private final ObjectMapper objectMapper;
     private final RestClient.Builder restClientBuilder;
 
+    private static final int DEFAULT_RPM_LIMIT = 30;
+    private static final int DEFAULT_TPM_LIMIT = 100_000;
+    private static final int ESTIMATED_TOKENS_PER_REQUEST = 1_500;
+
+    private final Map<String, Deque<long[]>> providerUsage = new ConcurrentHashMap<>();
     private RestClient nvidiaClient;
     private RestClient geminiClient;
+    private RestClient anthropicClient;
+    private RestClient customClient;
 
     public VisionAiService(TkLensProperties props,
                            RestClient.Builder restClientBuilder,
@@ -67,6 +82,12 @@ public class VisionAiService {
         if (props.getGemini().isConfigured()) {
             this.geminiClient = restClientBuilder.build();
         }
+        if (props.getAnthropic().isConfigured()) {
+            this.anthropicClient = restClientBuilder.build();
+        }
+        if (props.getCustom().isConfigured()) {
+            this.customClient = restClientBuilder.build();
+        }
     }
 
     /**
@@ -78,21 +99,61 @@ public class VisionAiService {
         String rawBase64 = stripDataUri(base64Image);
 
         if (props.getNvidia().isConfigured()) {
-            try {
-                return detectWithNim(dataUri);
-            } catch (Exception ex) {
-                log.warn("NVIDIA NIM surface detection failed: {}", ex.getMessage());
-            }
+            SurfaceDetectionResponse res = tryProvider(PROVIDER_NIM, () -> detectWithNim(dataUri));
+            if (res != null) return res;
         }
         if (props.getGemini().isConfigured()) {
-            try {
-                return detectWithGemini(rawBase64);
-            } catch (Exception ex) {
-                log.warn("Gemini Vision surface detection failed: {}", ex.getMessage());
-            }
+            SurfaceDetectionResponse res = tryProvider(PROVIDER_GEMINI, () -> detectWithGemini(rawBase64));
+            if (res != null) return res;
         }
-        log.info("Using deterministic fallback layout for surface detection.");
+        if (props.getAnthropic().isConfigured()) {
+            SurfaceDetectionResponse res = tryProvider(PROVIDER_CLAUDE, () -> detectWithClaude(rawBase64));
+            if (res != null) return res;
+        }
+        if (props.getCustom().isConfigured()) {
+            SurfaceDetectionResponse res = tryProvider(props.getCustom().getName(), () -> detectWithCustom(dataUri));
+            if (res != null) return res;
+        }
+        log.info("All AI vision providers unavailable or rate-limited; using deterministic fallback layout.");
         return fallbackLayout();
+    }
+
+    private SurfaceDetectionResponse tryProvider(String provider, java.util.function.Supplier<SurfaceDetectionResponse> call) {
+        if (!allowRequest(provider)) {
+            log.warn("Skipping {} — RPM ({}) or TPM ({}) limit reached.", provider, DEFAULT_RPM_LIMIT, DEFAULT_TPM_LIMIT);
+            return null;
+        }
+        try {
+            return call.get();
+        } catch (RestClientResponseException ex) {
+            log.warn("{} failed with HTTP {} ({}); falling back to next provider.",
+                    provider, ex.getStatusCode().value(), ex.getStatusText());
+        } catch (Exception ex) {
+            log.warn("{} surface detection failed: {}; falling back to next provider.",
+                    provider, ex.getMessage());
+        }
+        return null;
+    }
+
+    private boolean allowRequest(String provider) {
+        long now = Instant.now().toEpochMilli();
+        long windowStart = now - 60_000L;
+        Deque<long[]> history = providerUsage.computeIfAbsent(provider, k -> new ArrayDeque<>());
+        synchronized (history) {
+            while (!history.isEmpty() && history.peekFirst()[0] < windowStart) {
+                history.pollFirst();
+            }
+            int rpm = history.size();
+            long tpm = 0;
+            for (long[] entry : history) {
+                tpm += entry[1];
+            }
+            if (rpm >= DEFAULT_RPM_LIMIT || tpm + ESTIMATED_TOKENS_PER_REQUEST > DEFAULT_TPM_LIMIT) {
+                return false;
+            }
+            history.addLast(new long[]{now, ESTIMATED_TOKENS_PER_REQUEST});
+            return true;
+        }
     }
 
     // ------------------------------------------------------------------
@@ -100,6 +161,60 @@ public class VisionAiService {
     // ------------------------------------------------------------------
     protected SurfaceDetectionResponse detectWithNim(String dataUri) {
         TkLensProperties.Nvidia nvidia = props.getNvidia();
+        return detectWithOpenAiCompatible(
+                nvidiaClient, nvidia.getBaseUrl(), nvidia.getApiKey(),
+                nvidia.getModel(), PROVIDER_NIM, dataUri);
+    }
+
+    protected SurfaceDetectionResponse detectWithCustom(String dataUri) {
+        TkLensProperties.Custom custom = props.getCustom();
+        return detectWithOpenAiCompatible(
+                customClient, custom.getBaseUrl(), custom.getApiKey(),
+                custom.getModel(), custom.getName(), dataUri);
+    }
+
+    protected SurfaceDetectionResponse detectWithClaude(String rawBase64) {
+        TkLensProperties.Anthropic anthropic = props.getAnthropic();
+        String requestBody = """
+                {
+                  "model": "%s",
+                  "max_tokens": 512,
+                  "messages": [
+                    {
+                      "role": "user",
+                      "content": [
+                        {
+                          "type": "image",
+                          "source": {
+                            "type": "base64",
+                            "media_type": "image/jpeg",
+                            "data": "%s"
+                          }
+                        },
+                        {"type": "text", "text": %s}
+                      ]
+                    }
+                  ]
+                }
+                """.formatted(anthropic.getModel(), rawBase64, jsonEscape(DETECTION_PROMPT));
+
+        String response = anthropicClient.post()
+                .uri(anthropic.getBaseUrl() + "/messages")
+                .header("x-api-key", anthropic.getApiKey())
+                .header("anthropic-version", "2023-06-01")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestBody)
+                .retrieve()
+                .body(String.class);
+
+        JsonNode root = readTree(response);
+        String content = root.path("content").path(0).path("text").asText();
+        return parseSurfaces(content, PROVIDER_CLAUDE);
+    }
+
+    private SurfaceDetectionResponse detectWithOpenAiCompatible(
+            RestClient client, String baseUrl, String apiKey,
+            String model, String providerName, String dataUri) {
         String requestBody = """
                 {
                   "model": "%s",
@@ -115,11 +230,11 @@ public class VisionAiService {
                   "max_tokens": 512,
                   "temperature": 0.1
                 }
-                """.formatted(nvidia.getModel(), jsonEscape(DETECTION_PROMPT), dataUri);
+                """.formatted(model, jsonEscape(DETECTION_PROMPT), dataUri);
 
-        String response = nvidiaClient.post()
-                .uri(nvidia.getBaseUrl() + "/chat/completions")
-                .header("Authorization", "Bearer " + nvidia.getApiKey())
+        String response = client.post()
+                .uri(baseUrl + "/chat/completions")
+                .header("Authorization", "Bearer " + apiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(requestBody)
                 .retrieve()
@@ -127,7 +242,7 @@ public class VisionAiService {
 
         JsonNode root = readTree(response);
         String content = root.path("choices").path(0).path("message").path("content").asText();
-        return parseSurfaces(content, PROVIDER_NIM);
+        return parseSurfaces(content, providerName);
     }
 
     // ------------------------------------------------------------------
