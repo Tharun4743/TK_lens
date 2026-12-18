@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#d9d4c8"/>
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d7d5e"/><stop offset="1" stop-color="#33573f"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5c8f6d"/><stop offset="1" stop-color="#3f6b4f"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f5239"/><stop offset="1" stop-color="#48755a"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <rect x="3" y="3" width="44" height="44" rx="3" fill="url(#g1)"/>
+    <rect x="53" y="3" width="44" height="44" rx="3" fill="url(#g2)"/>
+    <rect x="103" y="3" width="44" height="44" rx="3" fill="url(#g3)"/>
+    <rect x="153" y="3" width="44" height="44" rx="3" fill="url(#g1)"/>
+    <rect x="3" y="53" width="44" height="44" rx="3" fill="url(#g3)"/>
+    <rect x="53" y="53" width="44" height="44" rx="3" fill="url(#g1)"/>
+    <rect x="103" y="53" width="44" height="44" rx="3" fill="url(#g2)"/>
+    <rect x="153" y="53" width="44" height="44" rx="3" fill="url(#g3)"/>
+    <rect x="3" y="103" width="44" height="44" rx="3" fill="url(#g2)"/>
+    <rect x="53" y="103" width="44" height="44" rx="3" fill="url(#g3)"/>
+    <rect x="103" y="103" width="44" height="44" rx="3" fill="url(#g1)"/>
+    <rect x="153" y="103" width="44" height="44" rx="3" fill="url(#g2)"/>
+    <rect x="3" y="153" width="44" height="44" rx="3" fill="url(#g1)"/>
+    <rect x="53" y="153" width="44" height="44" rx="3" fill="url(#g2)"/>
+    <rect x="103" y="153" width="44" height="44" rx="3" fill="url(#g3)"/>
+    <rect x="153" y="153" width="44" height="44" rx="3" fill="url(#g1)"/>
+  </g>
+  <g fill="#ffffff" opacity="0.25">
+    <path d="M8,8 L30,8 L8,30 Z"/><path d="M58,58 L80,58 L58,80 Z"/>
+    <path d="M108,108 L130,108 L108,130 Z"/><path d="M158,8 L180,8 L158,30 Z"/>
+    <path d="M8,158 L30,158 L8,180 Z"/><path d="M158,108 L180,108 L158,130 Z"/>
+  </g>
+</svg>

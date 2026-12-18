@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#9a9a98"/>
+  <filter id="concrete">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.45  0 0 0 0 0.44  0 0 0 0.5 0"/>
+  </filter>
+  <rect width="200" height="200" filter="url(#concrete)" opacity="0.5"/>
+  <g fill="#8a8a88" opacity="0.6">
+    <ellipse cx="50" cy="45" rx="26" ry="14"/>
+    <ellipse cx="155" cy="120" rx="30" ry="16"/>
+    <ellipse cx="80" cy="170" rx="22" ry="12"/>
+  </g>
+  <g fill="#a8a8a6" opacity="0.5">
+    <ellipse cx="140" cy="40" rx="20" ry="10"/>
+    <ellipse cx="35" cy="120" rx="18" ry="9"/>
+  </g>
+  <g stroke="#7f7f7d" stroke-width="0.7" fill="none" opacity="0.5">
+    <path d="M20,10 C30,40 25,70 35,95"/>
+    <path d="M170,60 C160,90 175,120 165,150"/>
+  </g>
+  <g fill="#6f6f6d" opacity="0.4">
+    <circle cx="95" cy="75" r="1.5"/><circle cx="45" cy="150" r="1.5"/>
+    <circle cx="160" cy="185" r="1.5"/><circle cx="185" cy="25" r="1.5"/>
+  </g>
+</svg>

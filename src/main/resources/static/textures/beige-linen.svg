@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#d8cbb3"/>
+  <filter id="linen">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9 0.02" numOctaves="2" seed="7" result="h"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="2" seed="13" result="v"/>
+    <feBlend in="h" in2="v" mode="multiply"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.78  0 0 0 0 0.72  0 0 0 0 0.60  0 0 0 0.35 0"/>
+  </filter>
+  <rect width="200" height="200" filter="url(#linen)" opacity="0.55"/>
+  <g stroke="#cbbc9f" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="25" x2="200" y2="25"/><line x1="0" y1="75" x2="200" y2="75"/>
+    <line x1="0" y1="125" x2="200" y2="125"/><line x1="0" y1="175" x2="200" y2="175"/>
+    <line x1="25" y1="0" x2="25" y2="200"/><line x1="75" y1="0" x2="75" y2="200"/>
+    <line x1="125" y1="0" x2="125" y2="200"/><line x1="175" y1="0" x2="175" y2="200"/>
+  </g>
+</svg>

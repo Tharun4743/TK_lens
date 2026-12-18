@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vizora — Invoice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="bg-stone-100 min-h-screen py-8">
+<div class="max-w-3xl mx-auto px-4">
+
+    <div class="flex gap-3 mb-4 print:hidden">
+        <a th:href="@{/}" class="text-sm bg-stone-900 text-white px-4 py-2 rounded-lg hover:bg-stone-700">&larr; Back to Showroom</a>
+        <button onclick="window.print()" class="text-sm bg-amber-500 text-stone-900 font-semibold px-4 py-2 rounded-lg hover:bg-amber-400">🖨 Print / Save PDF</button>
+    </div>
+
+    <div id="invoiceCard" class="bg-white rounded-2xl shadow p-8">
+        <div class="flex items-start justify-between border-b pb-6 mb-6">
+            <div>
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center font-black text-stone-900 text-lg">V</div>
+                    <div>
+                        <h1 class="text-2xl font-black">Vizora</h1>
+                        <p class="text-xs text-stone-500">Official Virtual Showroom</p>
+                    </div>
+                </div>
+                <p class="text-xs text-stone-500 mt-3">Vizora Showroom Pvt. Ltd.<br>Dharapuram Road, Karur, Tamil Nadu<br>support@vizora.example</p>
+            </div>
+            <div class="text-right">
+                <h2 class="text-xl font-bold text-stone-700">INVOICE / RECEIPT</h2>
+                <p class="text-sm mt-1">Invoice #: <span id="invNumber" class="font-mono font-semibold">—</span></p>
+                <p class="text-sm">Date: <span id="invDate">—</span></p>
+                <p class="text-sm">Status: <span id="invStatus" class="inline-block bg-emerald-100 text-emerald-700 rounded px-2 py-0.5 text-xs font-semibold">—</span></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 mb-6 text-sm">
+            <div>
+                <h3 class="font-semibold text-stone-500 text-xs uppercase mb-1">Billed To</h3>
+                <p id="invCustomer" class="font-medium">—</p>
+                <p id="invEmail" class="text-stone-600">—</p>
+                <p id="invPhone" class="text-stone-600">—</p>
+            </div>
+            <div>
+                <h3 class="font-semibold text-stone-500 text-xs uppercase mb-1">Delivery Address</h3>
+                <p id="invAddress" class="text-stone-600">—</p>
+            </div>
+        </div>
+
+        <table class="w-full text-sm mb-6">
+            <thead>
+            <tr class="border-b-2 border-stone-300 text-left text-stone-500">
+                <th class="py-2">Item</th>
+                <th class="py-2 text-right">Unit Price</th>
+                <th class="py-2 text-center">Qty</th>
+                <th class="py-2 text-right">Line Total</th>
+            </tr>
+            </thead>
+            <tbody id="invItems"></tbody>
+        </table>
+
+        <div class="flex justify-end">
+            <div class="w-64 text-sm space-y-1">
+                <div class="flex justify-between"><span class="text-stone-500">Subtotal</span><span id="invSubtotal">—</span></div>
+                <div class="flex justify-between border-t-2 border-stone-300 pt-2 font-bold text-base"><span>Total</span><span id="invTotal">—</span></div>
+            </div>
+        </div>
+
+        <p class="text-center text-xs text-stone-400 mt-8 border-t pt-4">
+            Thank you for shopping at Vizora. Quantities include coat multipliers and wastage buffers computed by the Vizora Material Estimator.
+        </p>
+    </div>
+
+    <p id="invError" class="hidden text-center text-rose-600 mt-6">Order not found.</p>
+</div>
+
+<script th:inline="javascript">
+    window.VIZORA_ORDER_ID = /*[[${orderId}]]*/ 0;
+</script>
+<script th:src="@{/js/invoice.js}" src="/js/invoice.js"></script>
+</body>
+</html>

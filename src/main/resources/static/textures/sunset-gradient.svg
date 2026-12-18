@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6c98a"/>
+      <stop offset="0.45" stop-color="#e8956d"/>
+      <stop offset="0.75" stop-color="#c96f7e"/>
+      <stop offset="1" stop-color="#8a5a83"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3d6"/>
+      <stop offset="0.6" stop-color="#ffd98f" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ffd98f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#dusk)"/>
+  <circle cx="100" cy="118" r="46" fill="url(#sun)"/>
+  <circle cx="100" cy="118" r="20" fill="#ffedc2" opacity="0.9"/>
+  <g stroke="#ffffff" stroke-width="1" opacity="0.25" fill="none">
+    <path d="M-10,60 C40,55 90,66 140,58 S190,62 210,58"/>
+    <path d="M-10,150 C50,144 100,156 150,148 S195,152 210,148"/>
+  </g>
+  <g fill="#ffffff" opacity="0.3">
+    <ellipse cx="45" cy="40" rx="18" ry="5"/>
+    <ellipse cx="160" cy="70" rx="14" ry="4"/>
+    <ellipse cx="70" cy="175" rx="16" ry="4"/>
+  </g>
+</svg>

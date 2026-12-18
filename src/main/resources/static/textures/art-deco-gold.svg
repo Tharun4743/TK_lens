@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#2e2a24"/>
+  <g fill="none" stroke="#c9a24b" stroke-width="1.6">
+    <path d="M0,100 A50,50 0 0 1 100,100"/>
+    <path d="M100,100 A50,50 0 0 1 200,100"/>
+    <path d="M-50,100 A50,50 0 0 1 50,100"/>
+    <path d="M150,100 A50,50 0 0 1 250,100"/>
+    <path d="M0,100 A50,50 0 0 0 100,100" transform="translate(0,100)"/>
+    <path d="M100,100 A50,50 0 0 0 200,100" transform="translate(0,100)"/>
+    <path d="M-50,100 A50,50 0 0 0 50,100" transform="translate(0,100)"/>
+    <path d="M150,100 A50,50 0 0 0 250,100" transform="translate(0,100)"/>
+  </g>
+  <g fill="none" stroke="#a5813a" stroke-width="0.9" opacity="0.85">
+    <path d="M15,100 A35,35 0 0 1 85,100"/>
+    <path d="M115,100 A35,35 0 0 1 185,100"/>
+    <path d="M-35,100 A35,35 0 0 1 35,100"/>
+    <path d="M165,100 A35,35 0 0 1 235,100"/>
+    <path d="M15,100 A35,35 0 0 0 85,100" transform="translate(0,100)"/>
+    <path d="M115,100 A35,35 0 0 0 185,100" transform="translate(0,100)"/>
+    <path d="M-35,100 A35,35 0 0 0 35,100" transform="translate(0,100)"/>
+    <path d="M165,100 A35,35 0 0 0 235,100" transform="translate(0,100)"/>
+  </g>
+  <g fill="#e0bd6a">
+    <circle cx="50" cy="100" r="3"/><circle cx="150" cy="100" r="3"/>
+    <circle cx="0" cy="100" r="3"/><circle cx="100" cy="100" r="3"/>
+    <circle cx="200" cy="100" r="3"/>
+    <circle cx="50" cy="200" r="3"/><circle cx="150" cy="200" r="3"/>
+    <circle cx="0" cy="200" r="3"/><circle cx="100" cy="200" r="3"/>
+    <circle cx="200" cy="200" r="3"/>
+  </g>
+</svg>

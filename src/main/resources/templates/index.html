@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appName} + ' — Virtual Showroom'">Vizora — Virtual Showroom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="bg-stone-100 text-stone-900 min-h-screen">
+
+<!-- ================= Header ================= -->
+<header class="bg-stone-900 text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center font-black text-stone-900">V</div>
+            <div>
+                <h1 class="text-xl font-bold leading-none">Vizora</h1>
+                <p class="text-[11px] text-stone-400">Official Virtual Showroom &middot; AR Preview &amp; Material Estimator</p>
+            </div>
+        </div>
+        <button id="cartBtn" class="relative bg-amber-500 hover:bg-amber-400 text-stone-900 font-semibold px-4 py-2 rounded-lg transition">
+            🛒 Cart
+            <span id="cartBadge" class="absolute -top-2 -right-2 bg-rose-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+        </button>
+    </div>
+</header>
+
+<!-- ================= Filters ================= -->
+<section class="max-w-7xl mx-auto px-4 pt-6">
+    <div class="bg-white rounded-2xl shadow-sm p-4 flex flex-wrap gap-3 items-center">
+        <input id="searchInput" type="search" placeholder="Search paints, tiles, wallpapers…"
+               class="flex-1 min-w-[220px] border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        <select id="categoryFilter" class="border border-stone-300 rounded-lg px-3 py-2 bg-white">
+            <option value="">All Categories</option>
+            <option value="PAINT">Paint</option>
+            <option value="TILE">Tile</option>
+            <option value="WALLPAPER">Wallpaper</option>
+        </select>
+        <select id="finishFilter" class="border border-stone-300 rounded-lg px-3 py-2 bg-white">
+            <option value="">All Finishes</option>
+            <option value="MATTE">Matte</option>
+            <option value="SATIN">Satin</option>
+            <option value="GLOSSY">Glossy</option>
+            <option value="TEXTURED">Textured</option>
+            <option value="POLISHED">Polished</option>
+        </select>
+        <span id="resultCount" class="text-sm text-stone-500 ml-auto"></span>
+    </div>
+</section>
+
+<!-- ================= Catalog ================= -->
+<main class="max-w-7xl mx-auto px-4 py-6">
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    <p id="emptyState" class="hidden text-center text-stone-500 py-16">No products match your filters.</p>
+</main>
+
+<!-- ================= AR Preview Modal ================= -->
+<div id="arModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-2 sm:p-6">
+    <div class="bg-stone-900 text-white rounded-2xl w-full max-w-4xl max-h-full overflow-y-auto p-4 sm:p-6 relative">
+        <button data-close="arModal" class="absolute top-3 right-3 text-stone-400 hover:text-white text-2xl leading-none">&times;</button>
+        <h2 class="text-lg font-bold mb-1">Live AR Preview — <span id="arProductName" class="text-amber-400"></span></h2>
+        <p class="text-xs text-stone-400 mb-3">Point your camera at a wall or floor, capture a frame, and let AI detect the surfaces.
+            The finish is composited with real lighting preserved via canvas blend modes.</p>
+
+        <div class="relative rounded-xl overflow-hidden bg-black aspect-video">
+            <video id="arVideo" class="hidden" playsinline autoplay muted></video>
+            <canvas id="arCanvas" class="w-full h-full"></canvas>
+            <div id="arPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-stone-500 gap-2">
+                <span class="text-4xl">📷</span>
+                <span class="text-sm">Start the camera to preview finishes on your live walls</span>
+            </div>
+            <div id="arStatus" class="absolute bottom-2 left-2 text-[11px] bg-black/60 rounded px-2 py-1 hidden"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mt-4 items-center">
+            <button id="startCamBtn" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg font-semibold text-sm">▶ Start Camera</button>
+            <button id="switchCamBtn" class="bg-stone-700 hover:bg-stone-600 px-4 py-2 rounded-lg text-sm" disabled>🔄 Switch Lens</button>
+            <button id="detectBtn" class="bg-sky-600 hover:bg-sky-500 px-4 py-2 rounded-lg font-semibold text-sm" disabled>🧠 Detect Surfaces</button>
+            <button id="tapeBtn" class="bg-stone-700 hover:bg-stone-600 px-4 py-2 rounded-lg text-sm" disabled>📏 Tape Measure</button>
+            <label class="flex items-center gap-1.5 text-xs text-stone-300 cursor-pointer select-none">
+                <input id="autoDetectChk" type="checkbox" class="accent-sky-400">
+                🔁 Auto-detect
+            </label>
+            <label class="flex items-center gap-2 text-sm ml-auto">
+                Opacity
+                <input id="opacitySlider" type="range" min="20" max="100" value="85" class="accent-amber-400">
+            </label>
+        </div>
+
+        <!-- Detected surface visibility chips -->
+        <div id="surfaceChips" class="flex flex-wrap gap-1.5 mt-3"></div>
+
+        <!-- Tape measure panel -->
+        <div id="tapePanel" class="hidden mt-3 bg-stone-800 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold">📏 Tape Measure</span>
+                <span id="tapeScale" class="text-[11px] text-stone-400"></span>
+            </div>
+            <div id="tapeList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+            <div class="flex flex-wrap gap-2 mt-2">
+                <button id="tapeUseBtn" class="bg-amber-500 hover:bg-amber-400 text-stone-900 text-xs font-semibold px-3 py-1.5 rounded-lg disabled:opacity-40">📐 Use last in Estimator</button>
+                <button id="tapeClearBtn" class="bg-stone-700 hover:bg-stone-600 text-xs px-3 py-1.5 rounded-lg disabled:opacity-40">Clear all</button>
+                <button id="tapeRecalBtn" class="bg-stone-700 hover:bg-stone-600 text-xs px-3 py-1.5 rounded-lg">↺ Recalibrate</button>
+            </div>
+        </div>
+
+        <div id="arLegend" class="mt-3 text-xs text-stone-400"></div>
+    </div>
+</div>
+
+<!-- ================= Tape Calibration Modal ================= -->
+<div id="tapeCalibModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/70 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 relative">
+        <h2 class="text-lg font-bold mb-1">📏 Calibrate Tape Measure</h2>
+        <p class="text-xs text-stone-500 mb-4">You just drew a line. Pick an object of known real-world size that
+            matches its length, or enter a custom distance.</p>
+        <div id="tapePresetList" class="space-y-2"></div>
+        <form id="tapeCalibForm" class="mt-4 flex gap-2">
+            <input id="tapeCustomFeet" type="number" step="0.01" min="0.01" placeholder="Custom length (ft)" required
+                   class="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm">
+            <button type="submit" class="bg-stone-900 hover:bg-stone-700 text-white text-sm font-semibold px-4 rounded-lg">Set</button>
+        </form>
+    </div>
+</div>
+
+<!-- ================= Estimator Modal ================= -->
+<div id="estModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 relative">
+        <button data-close="estModal" class="absolute top-3 right-3 text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+        <h2 class="text-lg font-bold mb-4">📐 Material Estimator</h2>
+        <form id="estForm" class="space-y-3">
+            <div>
+                <label class="text-sm font-medium">Product</label>
+                <select id="estProduct" class="w-full border border-stone-300 rounded-lg px-3 py-2 mt-1 bg-white"></select>
+            </div>
+            <div>
+                <label class="text-sm font-medium">Surface</label>
+                <select id="estSurface" class="w-full border border-stone-300 rounded-lg px-3 py-2 mt-1 bg-white">
+                    <option value="WALL">Wall (length × height)</option>
+                    <option value="FLOOR">Floor (length × width)</option>
+                    <option value="CEILING">Ceiling (length × width)</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-sm font-medium">Length (ft)</label>
+                    <input id="estLength" type="number" step="0.1" min="0.1" value="12" required
+                           class="w-full border border-stone-300 rounded-lg px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="text-sm font-medium" id="estDim2Label">Height (ft)</label>
+                    <input id="estDim2" type="number" step="0.1" min="0.1" value="10" required
+                           class="w-full border border-stone-300 rounded-lg px-3 py-2 mt-1">
+                </div>
+            </div>
+            <button type="submit" class="w-full bg-stone-900 hover:bg-stone-700 text-white font-semibold py-2.5 rounded-lg">Calculate Quantity</button>
+        </form>
+        <div id="estResult" class="hidden mt-4 border-t pt-4"></div>
+    </div>
+</div>
+
+<!-- ================= Cart Drawer ================= -->
+<div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50" data-close="cartDrawer"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+        <div class="p-4 border-b flex items-center justify-between">
+            <h2 class="text-lg font-bold">🛒 Your Cart</h2>
+            <button data-close="cartDrawer" class="text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+        </div>
+        <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+        <div class="p-4 border-t">
+            <div class="flex justify-between font-bold mb-3">
+                <span>Total</span><span id="cartTotal">₹0.00</span>
+            </div>
+            <button id="checkoutBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-stone-900 font-bold py-2.5 rounded-lg disabled:opacity-40" disabled>Proceed to Checkout</button>
+        </div>
+    </aside>
+</div>
+
+<!-- ================= Checkout Modal ================= -->
+<div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 relative">
+        <button data-close="checkoutModal" class="absolute top-3 right-3 text-stone-400 hover:text-stone-700 text-2xl leading-none">&times;</button>
+        <h2 class="text-lg font-bold mb-4">Checkout</h2>
+        <form id="checkoutForm" class="space-y-3">
+            <input id="coName" placeholder="Full name" required class="w-full border border-stone-300 rounded-lg px-3 py-2">
+            <input id="coEmail" type="email" placeholder="Email" required class="w-full border border-stone-300 rounded-lg px-3 py-2">
+            <input id="coPhone" type="tel" placeholder="Phone (optional)" class="w-full border border-stone-300 rounded-lg px-3 py-2">
+            <textarea id="coAddress" placeholder="Delivery address" required rows="3"
+                      class="w-full border border-stone-300 rounded-lg px-3 py-2"></textarea>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-lg">Place Order</button>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-stone-900 text-white text-sm px-4 py-2 rounded-lg shadow-lg"></div>
+
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+<script th:src="@{/js/estimator.js}" src="/js/estimator.js"></script>
+<script th:src="@{/js/ar.js}" src="/js/ar.js"></script>
+</body>
+</html>
